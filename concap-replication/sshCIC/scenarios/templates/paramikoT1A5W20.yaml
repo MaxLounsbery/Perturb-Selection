@@ -1,0 +1,60 @@
+type: single-target
+# Paced paramiko SSH brute-force -- the ONLY method here that deliberately produces
+# nonzero IDLE TIME in the flow features. hydra/medusa/ncrack/patator/sshpass open a
+# fresh (or quickly-cycled) TCP connection per guess, so every flow is a sub-second
+# auth burst with idle=0. This instead holds ONE SSH connection open and makes
+# several auth attempts on it with a delay BETWEEN attempts. A gap > the exporter's
+# ~5s activity threshold but < its 120s idle-timeout lands as real idle time INSIDE a
+# single 5-tuple flow (Idle Mean/Max in cic & rustiflow; bidirectional_max_piat_ms in
+# nfstream), moving the brute force into the slow/interactive-looking region of
+# feature space that the other tools can't reach. Built from python:3.12-slim with
+# paramiko baked in (images/paramiko/Dockerfile -> concap-paramiko:1.0, preloaded via
+# images/preload.sh); the script lives at /paramiko/bruteforce.py and generates its
+# own wordlist, so the whole atkCommand is a single command (ConCap's `timeout
+# <atkTime>` binds it cleanly, unlike the &&-chained tools).
+attacker:
+  name: paramiko
+  image: concap-paramiko:1.0
+  # ---- KNOBS (encoded in the scenario filename: T / A / W / K|Nx) ----
+  #   --threads T            parallel worker connections (flow arrival-rate axis)
+  #   --attempts-per-conn A  auth attempts packed onto ONE held connection; each gap
+  #                          between them is one idle period in that flow (needs A>1)
+  #   --delay W              seconds slept between attempts = the idle magnitude.
+  #                          W in (5,120) -> idle; W<5 -> none; W>120 -> flow SPLIT.
+  #   --crack-at K           1-based wordlist position of the real password ("root");
+  #                          K<=0 (Nx naming) -> never cracks, exhausts the list.
+  #   --wordlist-size N      number of guesses generated.
+  # Keep (min(A,K)-1)*W < ~110 so the held connection stays inside one flow (server
+  # LoginGraceTime and exporter idle-timeout are both 120s); otherwise it splits.
+  atkCommand: >-
+    timeout 165 python3 /paramiko/bruteforce.py --host $TARGET_IP --port 22 --user root
+    --wordlist-size 128 --crack-at 5 --attempts-per-conn 5 --delay 20 --threads 1
+  atkTime: 170s   # ConCap prepends `timeout 170`; the inner `timeout 165` double-caps the python proc.
+  cpuRequest: 200m
+  memRequest: 256Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04   # OpenSSH on port 22; root password is "root"
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: 1
+  category: "brute-force"
+  subcategory: "ssh-paramiko"

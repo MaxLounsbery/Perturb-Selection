@@ -1,0 +1,36 @@
+type: single-target
+attacker:
+  name: paramiko
+  image: concap-paramiko:1.0
+  atkCommand: >-
+    timeout 115 python3 /paramiko/bruteforce.py --host $TARGET_IP --port 22 --user root
+    --wordlist-size 89 --crack-at 0 --attempts-per-conn 6 --delay 6 --threads 8
+  atkTime: 120s
+  cpuRequest: 250m
+  memRequest: 256Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 250m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: 1
+  category: "brute-force"
+  subcategory: "ssh-paramiko"

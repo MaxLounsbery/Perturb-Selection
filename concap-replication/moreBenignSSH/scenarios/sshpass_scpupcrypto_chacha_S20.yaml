@@ -1,0 +1,40 @@
+type: single-target
+attacker:
+  name: sshpass
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    sleep 1; dd if=/dev/zero of=/tmp/up.bin bs=1M count=20 2>/dev/null && sshpass -p root scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -c chacha20-poly1305@openssh.com -P 22 /tmp/up.bin root@$TARGET_IP:/tmp/up.bin && echo BENIGN_SCPUP_DONE
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-scp-up"
+  engine: "sshpass"
+  mode: "scp-up"
+  auth: "password"
+  crypto: "chacha"
+  size_mb: "20"
+  direction: "upload"

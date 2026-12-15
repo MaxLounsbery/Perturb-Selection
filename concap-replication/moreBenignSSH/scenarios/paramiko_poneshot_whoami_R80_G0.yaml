@@ -1,0 +1,40 @@
+type: single-target
+attacker:
+  name: paramiko
+  image: concap-paramiko:1.0
+  atkCommand: >-
+    sleep 1; python3 -c "import base64;exec(base64.b64decode('aW1wb3J0IG9zLHRpbWUscGFyYW1pa28KaD1vcy5lbnZpcm9uLmdldCgnVEFSR0VUX0lQJykKZGVmIGNvbm4oaG9zdD1Ob25lKToKICAgIGM9cGFyYW1pa28uU1NIQ2xpZW50KCk7Yy5zZXRfbWlzc2luZ19ob3N0X2tleV9wb2xpY3kocGFyYW1pa28uQXV0b0FkZFBvbGljeSgpKQogICAgYy5jb25uZWN0KGhvc3Qgb3IgaCwyMiwncm9vdCcsJ3Jvb3QnLHRpbWVvdXQ9MTAsYWxsb3dfYWdlbnQ9RmFsc2UsbG9va19mb3Jfa2V5cz1GYWxzZSxiYW5uZXJfdGltZW91dD0zMCkKICAgIHJldHVybiBjCmZvciBpIGluIHJhbmdlKDgwKToKICAgIGM9Y29ubigpOyBfLHNvLF89Yy5leGVjX2NvbW1hbmQoImlkIik7IHNvLnJlYWQoKTsgYy5jbG9zZSgpCiAgICB0aW1lLnNsZWVwKDApCnByaW50KCdCRU5JR05fUE9ORVNIT1RfRE9ORScpCg=='))"
+  cpuRequest: 250m
+  memRequest: 256Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-oneshot"
+  engine: "paramiko"
+  mode: "oneshot"
+  auth: "password"
+  profile: "whoami"
+  reconnects: "80"
+  gap: "0"

@@ -1,0 +1,64 @@
+type: single-target
+# SSH brute-force with ncrack (the Nmap project's dedicated network-auth cracker). ncrack has its
+# OWN SSH engine and its OWN timing engine (-T0..-T5), so both the handshake and the pacing look
+# different on the wire from hydra (libssh) and medusa (libssh2) -- a genuinely distinct flow
+# fingerprint. There is no well-maintained official ncrack image, and (like medusa) ncrack is not in
+# Alpine's main/community repos, so we start from `ubuntu` and `apt-get install ncrack` at runtime
+# from the universe repo (ssh module built in, no compilation). The tiny inline wordlist ends with
+# the target's real password ("root"). `-f` makes ncrack quit the service the moment it finds a
+# valid credential and exit 0 -> ConCap marks the scenario successful and runs flow extraction (no
+# `partial-` artifacts). Ncrack's connection parallelism is capped low via `CL=4` (per-target
+# concurrent logins) so the flows stay clean/reproducible.
+attacker:
+  name: ncrack
+  image: ubuntu:22.04
+  # Wordlist knobs (in the awk below): N = number of password guesses generated; K = which line
+  # holds the real password ("root"), so the tool cracks at attempt K. Set K > N to never crack.
+  atkCommand: >-
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ncrack &&
+    awk -v n=50 -v k=20 'BEGIN{for(i=1;i<=n;i++){if(i==k)print "root";else printf "pw%06d\n",i}}' > /tmp/wl.txt &&
+    ncrack -v -f -T5 --user root -P /tmp/wl.txt "ssh://$TARGET_IP:22,CL=4,at=1,cd=0s"
+  # atkTime omitted on purpose: the command self-terminates (`-f` on success, or the short wordlist
+  # is exhausted) and exits 0. With a LARGE wordlist add e.g. `atkTime: 300s` -- but ConCap prepends
+  # `timeout <atkTime>` which only binds the FIRST command in the `&&` chain; to hard-cap the brute
+  # force itself, wrap the whole command in `sh -c "..."`.
+  #
+  # ---- TUNING KNOBS (documented; not applied here) ----
+  #   ncrack per-service options are appended comma-separated after the target
+  #   (e.g. "ssh://$TARGET_IP:22,CL=4,at=6,cd=1s"); global timing templates are separate flags.
+  #   Concurrency / connections: `CL=N` = max parallel connections (we use 4), `cl=N` = min.
+  #   Fully sequential: `CL=1,at=1`.
+  #   Connection reuse / persistence: `at=N` = authentication attempts per single TCP connection
+  #     (SSH permits several). Raising `at` packs more guesses onto each connection -> fewer, longer
+  #     flows; this is ncrack's real persistence knob.
+  #   Inter-attempt delay / timing (stealth): `cd=<time>` = delay between connection attempts,
+  #     `cr=N` = connection retries, `to=<time>` = per-service timeout; global `-T0`..`-T5` set the
+  #     overall timing template (`-T0` paranoid/slow ... `-T5` fastest).
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04   # OpenSSH on port 22; root password is "root"
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: 1
+  category: "brute-force"
+  subcategory: "ssh-ncrack"

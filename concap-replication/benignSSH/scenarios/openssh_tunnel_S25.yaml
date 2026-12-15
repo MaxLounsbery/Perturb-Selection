@@ -1,0 +1,39 @@
+type: single-target
+attacker:
+  name: openssh
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    sshpass -p root ssh -f -N -L 15022:127.0.0.1:22 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ExitOnForwardFailure=yes -p 22 root@$TARGET_IP && sleep 2 && dd if=/dev/zero of=/tmp/t.bin bs=1M count=25 2>/dev/null && sshpass -p root scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -P 15022 /tmp/t.bin root@127.0.0.1:/tmp/t.bin; pkill -f 'ssh -f -N -L 15022' 2>/dev/null; echo BENIGN_TUNNEL_DONE
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-tunnel"
+  engine: "openssh"
+  mode: "tunnel"
+  auth: "password"
+  size_mb: "25"
+  forward: "local"

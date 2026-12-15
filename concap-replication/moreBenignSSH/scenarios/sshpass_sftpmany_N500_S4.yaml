@@ -1,0 +1,39 @@
+type: single-target
+attacker:
+  name: sshpass
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    sleep 1; dd if=/dev/zero of=/tmp/s.bin bs=1K count=4 2>/dev/null && printf 'cd /tmp\n' > /tmp/bat && i=0; while [ $i -lt 500 ]; do printf 'put /tmp/s.bin sf%d\n' $i >> /tmp/bat; i=$((i+1)); done && sshpass -p root sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -b /tmp/bat -P 22 root@$TARGET_IP >/dev/null 2>&1; echo BENIGN_SFTPMANY_DONE
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-sftp-many"
+  engine: "sshpass"
+  mode: "sftp-many"
+  auth: "password"
+  files: "500"
+  size_kb: "4"

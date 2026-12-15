@@ -1,0 +1,60 @@
+type: multi-target
+attacker:
+  name: sshpass
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    sleep 1; i=0; while [ $i -lt 30 ]; do for H in $TARGET_IP_0 $TARGET_IP_1 $TARGET_IP_2; do sshpass -p root ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -p 22 root@$H 'id' >/dev/null 2>&1; done; sleep 0; i=$((i+1)); done; echo BENIGN_MT_ONESHOT_DONE
+  cpuRequest: 300m
+  memRequest: 512Mi
+targets:
+  - name: sshd0
+    image: rastasheep/ubuntu-sshd:18.04
+    cpuRequest: 200m
+    memRequest: 256Mi
+    startupProbe:
+      tcpSocket:
+        port: 22
+      initialDelaySeconds: 3
+      periodSeconds: 3
+      failureThreshold: 20
+  - name: sshd1
+    image: rastasheep/ubuntu-sshd:18.04
+    cpuRequest: 200m
+    memRequest: 256Mi
+    startupProbe:
+      tcpSocket:
+        port: 22
+      initialDelaySeconds: 3
+      periodSeconds: 3
+      failureThreshold: 20
+  - name: sshd2
+    image: rastasheep/ubuntu-sshd:18.04
+    cpuRequest: 200m
+    memRequest: 256Mi
+    startupProbe:
+      tcpSocket:
+        port: 22
+      initialDelaySeconds: 3
+      periodSeconds: 3
+      failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-mt-oneshot"
+  engine: "sshpass"
+  mode: "mt-oneshot"
+  auth: "password"
+  nodes: "3"
+  profile: "whoami"
+  reconnects: "30"

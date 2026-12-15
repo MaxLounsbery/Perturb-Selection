@@ -1,0 +1,39 @@
+type: single-target
+attacker:
+  name: sshpass
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    awk -v k=2 'BEGIN{for(i=1;i<=k;i++)printf "wrong%03d\n",i; print "root"}' > /tmp/pw && while IFS= read -r pw; do if sshpass -p "$pw" ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 -p 22 root@$TARGET_IP true 2>/dev/null; then echo BENIGN_LOGIN_OK; break; else echo BENIGN_TYPO; fi; sleep 2; done < /tmp/pw
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-fatfinger"
+  engine: "sshpass"
+  mode: "fatfinger"
+  auth: "password"
+  wrong_attempts: "2"
+  outcome: "success"

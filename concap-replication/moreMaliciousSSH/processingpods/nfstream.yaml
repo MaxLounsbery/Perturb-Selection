@@ -1,0 +1,3 @@
+name: nfstream
+containerImage: ghcr.io/idlab-discover/concap/nfstream:1.0.1
+command: "python3 -c \"from nfstream import NFStreamer; NFStreamer(source='$INPUT_FILE', idle_timeout=120, active_timeout=3600, n_dissections=20, accounting_mode=1, statistical_analysis=True, splt_analysis=10).to_csv('$OUTPUT_FILE')\""

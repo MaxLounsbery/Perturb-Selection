@@ -1,0 +1,40 @@
+type: single-target
+attacker:
+  name: sshpass
+  image: concap-ssh-tools:1.0
+  atkCommand: >-
+    sleep 1; sshpass -p root ssh -tt -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o Compression=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -p 22 root@$TARGET_IP 'i=0; while [ $i -lt 15 ]; do cat /proc/loadavg; cat /proc/uptime; df -h 2>/dev/null; sleep 3; i=$((i+1)); done; echo BENIGN_SHELL_DONE'
+  cpuRequest: 300m
+  memRequest: 512Mi
+target:
+  name: sshd
+  image: rastasheep/ubuntu-sshd:18.04
+  cpuRequest: 200m
+  memRequest: 256Mi
+  startupProbe:
+    tcpSocket:
+      port: 22
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 20
+network:
+  bandwidth: 100mbit
+  queueSize: 100ms
+  limit: 10000
+  delay: 0ms
+  jitter: 0ms
+  distribution: normal
+  loss: 0%
+  corrupt: 0%
+  duplicate: 0%
+  seed: "0"
+labels:
+  label: "0"
+  category: "benign"
+  subcategory: "ssh-shell"
+  engine: "sshpass"
+  mode: "shell"
+  auth: "password"
+  profile: "healthcheck"
+  commands: "15"
+  thinktime: "3"
