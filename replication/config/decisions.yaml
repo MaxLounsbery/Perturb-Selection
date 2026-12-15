@@ -1,0 +1,44 @@
+# PS-Green experiment decisions (confirmed by user 2026-11-21). Source of truth: ~/nextplan.txt
+experiment_spec: "PS Green set vs. alternatives under host-space perturbations"
+alpha: 0.02                     # operating-point FPR
+metric: TPR                     # report TPR = 1 - FNR; higher is better (user pivot 2026-11-20)
+
+decisions:
+  D1_grouping: flow             # flow-level splits (data has no native interaction id)
+  D2_indist_f1: cv_only         # in-dist F1 computed within adaptive-k CV only (no extra holdout)
+  D3_adaptive_cv_threshold: per_fold_val_benign   # 2% FPR threshold set on each fold's validation benign; F1 on fold val
+  D4_constant_features: keep_all_unleaky          # pool keeps constants; Green fixed at 35 even if some constant
+  D5_dnn:
+    optimizer: adam
+    lr: 1.0e-3
+    batch: 64
+    max_epochs: 200
+    early_stopping: val_10pct_grouped   # 10% validation split of training data
+    loss: bce_class_weighted
+    arch: "median_impute -> quantile_normalize -> MLP 128->64 ReLU -> 1 logit"
+  D6_preprocessing:
+    svm: median_impute_then_standardize   # fit on training only
+    trees: median_impute                  # RF/DT/XGB
+  D7_budget_remainder: one_each_to_random_families_assert_total_B
+
+e2_comparisons: 7               # spec says 7 (paper says 6); user chose 7
+
+models:
+  RF:  {n_estimators: 300, class_weight: balanced}
+  DT:  {max_depth: 10, min_samples_leaf: 20}
+  SVM: {kernel: rbf, class_weight: balanced, probability: false, score: decision_function}
+  XGB: {n_estimators: 400, learning_rate: 0.05, max_depth: 6}
+  DNN: {arch: "MLP 128->64 ReLU, 1 logit", preproc: "median_impute -> quantile_normalize"}
+
+leaky_features: [Flow ID, Src IP, Src Port, Dst IP, Timestamp]
+dataset:
+  flows_total: 46824
+  benign: 16968
+  per_family: {hydra: 1717, medusa: 3038, metasploit: 3235, ncrack: 7752, nmap: 2366, paramiko: 3254, patator: 6153, sshpass: 2341}
+  B_budget: 1717
+  unleaky_pool: 83
+  green_features: 35
+  green_nonconstant: 30
+notes:
+  - "No git repo (env reports not a repo); code_version = sha256 of ps_green/*.py (git-SHA fallback)."
+  - "D1 flow-level confirmed; near-duplicate-flow risk accepted."

@@ -1,0 +1,17 @@
+% config_hash=dd552b643c5abf11
+\begin{table}[htbp]
+\centering
+\caption{E3 stage-1 Friedman per model (6 feature sets, 8 held-out family blocks, mid-ranks w/ tie correction; Holm $\times$5). NOTE: spec said df=4/4-comparisons but lists 6 sets, so df=5 / 5 comparisons used. Ranks on TPR (higher rank = higher TPR = better).}
+\label{tab:friedman}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+model & chi2 & df & p & n_tied_blocks & rank_green & rank_all & rank_MI & rank_mRMR & rank_RFE & rank_highcard & p_holm & sig \\
+\midrule
+RF & 16.43 & 5 & 0.005721269518512509 & 0 & 4.88 & 4.75 & 2.12 & 2.25 & 3.12 & 3.88 & 0.01716 & True \\
+SVM & 30.79 & 5 & 1.0325409672274887e-05 & 0 & 6.0 & 3.88 & 2.5 & 3.0 & 4.38 & 1.25 & 5e-05 & True \\
+XGB & 18.36 & 5 & 0.002530555738822159 & 0 & 4.25 & 3.88 & 3.75 & 1.75 & 2.25 & 5.12 & 0.01012 & True \\
+DT & 14.29 & 5 & 0.013892843309404289 & 0 & 5.0 & 3.75 & 3.25 & 1.75 & 3.0 & 4.25 & 0.02779 & True \\
+DNN & 13.36 & 5 & 0.0202522059626614 & 0 & 4.5 & 3.5 & 3.25 & 1.88 & 3.0 & 4.88 & 0.02779 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

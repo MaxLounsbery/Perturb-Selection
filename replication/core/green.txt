@@ -1,0 +1,35 @@
+Dst Port
+Protocol
+Bwd Packet Length Max
+Bwd Packet Length Min
+Bwd Packet Length Mean
+Bwd Packet Length Std
+Flow IAT Mean
+Flow IAT Std
+Flow IAT Max
+Flow IAT Min
+Bwd IAT Total
+Bwd IAT Mean
+Bwd IAT Std
+Bwd IAT Max
+Bwd IAT Min
+Bwd URG Flags
+Bwd RST Flags
+Bwd Header Length
+Bwd Packets/s
+Bwd Bytes/Bulk Avg
+Bwd Packet/Bulk Avg
+Bwd Bulk Rate Avg
+Subflow Bwd Packets
+Subflow Bwd Bytes
+Bwd Init Win Bytes
+Active Mean
+Active Std
+Active Max
+Active Min
+Idle Mean
+Idle Std
+Idle Max
+Idle Min
+ICMP Code
+ICMP Type

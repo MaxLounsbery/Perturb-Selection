@@ -1,0 +1,12 @@
+# Python >= 3.11. On the original machine these are provided by $PSGREEN_ROOT/pylibs
+# (added to sys.path automatically); install here only if replicating elsewhere.
+# Versions below match the environment the results were produced on.
+numpy==2.5.2
+pandas==3.0.5
+scikit-learn==1.9.0
+scipy==1.18.1
+statsmodels==0.15.0
+pyarrow==26.0.1
+matplotlib==3.11.1
+# torch provides the DNN/MLP scorer; CPU wheel is fine, GPU (CUDA) is used if available.
+torch==2.15.0

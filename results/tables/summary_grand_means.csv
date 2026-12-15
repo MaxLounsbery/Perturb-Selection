@@ -1,0 +1,7 @@
+metric,value
+grand mean beta_bar,0.04544
+grand mean 6*beta_bar,0.2727
+grand mean TPR @ m=1,0.622
+grand mean TPR @ m=7,0.9351
+grand mean TPR gain (m7-m1),0.3131
+"mean per-(set,model) beta_h range",0.0738

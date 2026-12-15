@@ -1,0 +1,37 @@
+% config_hash=dd552b643c5abf11
+\begin{table}[htbp]
+\centering
+\caption{E3 stage-2 sign-flip (Green vs each set over 8 families; exact; Holm within model). mean\_d = Green$-$set (positive = Green higher TPR).}
+\label{tab:signflip}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+model & vs & mean_d & green_higher & d_min & d_max & p & p_holm & sig \\
+\midrule
+RF & all & 0.0164 & 5/8 & -0.0263 & 0.0914 & 0.25 & 0.51564 & False \\
+RF & MI & 0.0415 & 7/8 & -0.0243 & 0.2321 & 0.10938 & 0.43752 & False \\
+RF & mRMR & 0.0285 & 6/8 & -0.0125 & 0.1293 & 0.0625 & 0.3125 & False \\
+RF & RFE & 0.0187 & 7/8 & -0.0207 & 0.1011 & 0.17188 & 0.51564 & False \\
+RF & highcard & 0.0145 & 6/8 & -0.0263 & 0.065 & 0.23438 & 0.51564 & False \\
+SVM & all & 0.0732 & 8/8 & 0.0216 & 0.1188 & 0.00781 & 0.03905 & True \\
+SVM & MI & 0.1734 & 8/8 & 0.0666 & 0.5577 & 0.00781 & 0.03905 & True \\
+SVM & mRMR & 0.089 & 8/8 & 0.0405 & 0.1277 & 0.00781 & 0.03905 & True \\
+SVM & RFE & 0.1008 & 8/8 & 0.0352 & 0.2747 & 0.00781 & 0.03905 & True \\
+SVM & highcard & 0.2369 & 8/8 & 0.1016 & 0.6041 & 0.00781 & 0.03905 & True \\
+XGB & all & -0.0109 & 5/8 & -0.2306 & 0.0506 & 0.94531 & 1.0 & False \\
+XGB & MI & 0.0003 & 5/8 & -0.1698 & 0.0615 & 1.0 & 1.0 & False \\
+XGB & mRMR & 0.0279 & 7/8 & -0.6353 & 0.152 & 0.89844 & 1.0 & False \\
+XGB & RFE & -0.0112 & 7/8 & -0.5755 & 0.1726 & 1.0 & 1.0 & False \\
+XGB & highcard & -0.0288 & 2/8 & -0.1626 & 0.0095 & 0.10156 & 0.5078 & False \\
+DT & all & 0.05 & 6/8 & -0.2383 & 0.2414 & 0.375 & 0.89064 & False \\
+DT & MI & 0.0826 & 6/8 & -0.1106 & 0.3082 & 0.11719 & 0.46876 & False \\
+DT & mRMR & 0.144 & 7/8 & -0.6603 & 0.3975 & 0.29688 & 0.89064 & False \\
+DT & RFE & 0.0856 & 6/8 & -0.4221 & 0.4123 & 0.34375 & 0.89064 & False \\
+DT & highcard & 0.0538 & 7/8 & -0.0638 & 0.1498 & 0.07031 & 0.35155 & False \\
+DNN & all & 0.0438 & 5/8 & -0.1396 & 0.1788 & 0.29688 & 1.0 & False \\
+DNN & MI & 0.0231 & 6/8 & -0.2264 & 0.1762 & 0.64062 & 1.0 & False \\
+DNN & mRMR & 0.0937 & 6/8 & -0.2283 & 0.3027 & 0.17188 & 0.8594 & False \\
+DNN & RFE & 0.0434 & 6/8 & -0.2134 & 0.239 & 0.46094 & 1.0 & False \\
+DNN & highcard & -0.0258 & 5/8 & -0.2689 & 0.1039 & 0.60156 & 1.0 & False \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,17 @@
+% config_hash=dd552b643c5abf11
+\begin{table}[htbp]
+\centering
+\caption{E4 effect of diversity on Green (TPR). $\bar\beta$ = mean per-family slope of TPR vs $m$; permutation test (R=100k), Holm $\times$5.}
+\label{tab:e4}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+model & beta_bar & six_beta_bar & green_tpr_m1 & green_tpr_m7 & beta_min & beta_max & p & p_holm & sig \\
+\midrule
+RF & 0.00483 & 0.029 & 0.9587 & 0.9974 & 0.00029 & 0.00957 & 9.99990000099999e-06 & 5e-05 & True \\
+SVM & 0.01043 & 0.0626 & 0.907 & 0.9906 & 3e-05 & 0.02424 & 9.99990000099999e-06 & 5e-05 & True \\
+XGB & 0.02254 & 0.1352 & 0.7354 & 0.9019 & 0.00026 & 0.08221 & 9.99990000099999e-06 & 5e-05 & True \\
+DT & 0.0585 & 0.351 & 0.4914 & 0.8845 & 0.01303 & 0.10506 & 9.99990000099999e-06 & 5e-05 & True \\
+DNN & 0.02456 & 0.1474 & 0.7893 & 0.9471 & 0.00025 & 0.05424 & 9.99990000099999e-06 & 5e-05 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

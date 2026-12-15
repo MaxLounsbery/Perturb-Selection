@@ -1,0 +1,35 @@
+Protocol
+Total Fwd Packet
+Total Bwd packets
+Fwd Packet Length Max
+Fwd Packet Length Std
+Bwd Packet Length Max
+Bwd Packet Length Std
+Flow Bytes/s
+Flow IAT Min
+Fwd IAT Total
+Fwd IAT Max
+Bwd IAT Mean
+Bwd IAT Max
+Bwd PSH Flags
+Fwd URG Flags
+Bwd URG Flags
+Fwd RST Flags
+Fwd Packets/s
+FIN Flag Count
+SYN Flag Count
+ACK Flag Count
+CWR Flag Count
+Average Packet Size
+Fwd Segment Size Avg
+Fwd Bytes/Bulk Avg
+Fwd Packet/Bulk Avg
+Subflow Fwd Packets
+Subflow Fwd Bytes
+FWD Init Win Bytes
+Active Std
+Active Max
+Active Min
+Idle Min
+ICMP Code
+ICMP Type

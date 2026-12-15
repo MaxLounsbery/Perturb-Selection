@@ -1,0 +1,4 @@
+selector,median,min,max
+MI,40.0,30,50
+RFE,30.0,10,50
+mRMR,35.0,20,50

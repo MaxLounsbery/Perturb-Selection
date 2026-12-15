@@ -1,0 +1,35 @@
+Dst Port
+Protocol
+Total Fwd Packet
+Fwd Packet Length Min
+Bwd Packet Length Min
+Bwd Packet Length Mean
+Flow Bytes/s
+Flow IAT Mean
+Flow IAT Min
+Fwd IAT Max
+Bwd IAT Total
+Bwd IAT Mean
+Bwd IAT Max
+Bwd PSH Flags
+Fwd URG Flags
+Bwd URG Flags
+Packet Length Min
+Packet Length Mean
+FIN Flag Count
+RST Flag Count
+PSH Flag Count
+Average Packet Size
+Bwd Segment Size Avg
+Fwd Bytes/Bulk Avg
+Fwd Packet/Bulk Avg
+Fwd Bulk Rate Avg
+Bwd Packet/Bulk Avg
+Bwd Bulk Rate Avg
+Subflow Fwd Bytes
+Subflow Bwd Packets
+Subflow Bwd Bytes
+Active Mean
+Active Min
+Idle Mean
+Idle Std
